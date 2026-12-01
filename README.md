@@ -54,7 +54,8 @@ Besides the C libraries, `make` compiles the libraries listed in
 C++ variants that the `<lib>-config` tools advertise via `-lcpp`.
 These libraries always rebuild from scratch (the two passes share
 their object files); `make SKIP_CPP=1` skips the C++ pass during
-quick iterations.
+quick iterations.  The libraries' tests and examples run after the
+C++ pass, since some of them link the C++ variants.
 
 The `upstream-check` GitHub Actions workflow runs weekly: it compares
 every fork with its upstream and, when updates exist, builds the
