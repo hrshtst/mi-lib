@@ -32,7 +32,7 @@ CUSTOM_LIB_DEPS="zeda zm dzco zeo roki roki-gl"
 # sources compiled with g++) are also built and installed by make.
 # Entries not listed in UPSTREAM_LIBS are ignored; "" disables the
 # C++ pass entirely.
-CPP_LIBS="zeda zm dzco zeo roki liw roki-fd"
+CPP_LIBS="zeda zm dzco zeo roki liw zx11 roki-gl roki-fd"
 
 # Command CI runs to test the custom library after a full build
 # ("" to skip).
