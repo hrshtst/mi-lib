@@ -59,85 +59,45 @@ zeda zm zeo roki dzco liw zx11 neuz roki-fd roki-gl $(CUSTOM_LIB): prefix-dirs
 zeda:
 	$(LIBMK) zeda
 	$(LIBMK) zeda install
-ifndef SKIP_CHECKS
-	$(LIBMK) zeda test
-	$(LIBMK) zeda example
-endif
 
 zm: zeda
 	$(LIBMK) zm
 	$(LIBMK) zm install
-ifndef SKIP_CHECKS
-	$(LIBMK) zm test
-	$(LIBMK) zm example
-endif
 
 zeo: zeda zm
 	$(LIBMK) zeo
 	$(LIBMK) zeo install
-ifndef SKIP_CHECKS
-	$(LIBMK) zeo test
-	$(LIBMK) zeo example
-endif
 
 roki: zeda zm zeo
 	$(LIBMK) roki
 	$(LIBMK) roki install
-ifndef SKIP_CHECKS
-	$(LIBMK) roki test
-	$(LIBMK) roki example
-endif
 
 dzco: zeda zm
 	$(LIBMK) dzco
 	$(LIBMK) dzco install
-ifndef SKIP_CHECKS
-	$(LIBMK) dzco test
-	$(LIBMK) dzco example
-endif
 
 liw: zeda
 	$(LIBMK) liw
 	$(LIBMK) liw install
-ifndef SKIP_CHECKS
-	$(LIBMK) liw test
-	$(LIBMK) liw example
-endif
 
 # zx11's libinfo declares zeda only, but zximage_freetype.c includes zm/zm.h
 zx11: zeda zm
 	cd zx11 && sed -e "s/^CONFIG_USE_MAGICKWAND=y$$/CONFIG_USE_MAGICKWAND=n/" config.org > config
 	$(LIBMK) zx11
 	$(LIBMK) zx11 install
-ifndef SKIP_CHECKS
-	$(LIBMK) zx11 test
-	$(LIBMK) zx11 example
-endif
 
 neuz: zeda zm
 	$(LIBMK) neuz
 	$(LIBMK) neuz install
-ifndef SKIP_CHECKS
-	$(LIBMK) neuz test
-endif
-#	$(LIBMK) neuz example
 
 roki-fd: zeda zm zeo roki
 	$(LIBMK) roki-fd
 	$(LIBMK) roki-fd install
-ifndef SKIP_CHECKS
-	$(LIBMK) roki-fd test
-	$(LIBMK) roki-fd example
-endif
 
 roki-gl: zeda zm zeo roki zx11 liw
 	cd roki-gl && sed -e "s/^CONFIG_USE_MAGICKWAND=y$$/CONFIG_USE_MAGICKWAND=n/" config.org > config
 	$(LIBMK) roki-gl
 	$(LIBMK) roki-gl install
-ifndef SKIP_CHECKS
-	$(LIBMK) roki-gl test
-	$(LIBMK) roki-gl example
-endif
 
 # C++ variants: each library in CPP_LIBS is rebuilt with CC=g++ into
 # lib<name>_cpp.so after its C build (the <lib>-config tools advertise
@@ -165,6 +125,21 @@ $(CPP_TARGETS): %-cpp: %
 	$(LIBMK) $*/src CC=g++
 	install -m 755 $*/lib/lib$*_cpp.so $(PREFIX)/lib/
 	$(LIBMK) $*/src clean
+endif
+
+# Checks: the test and example targets of each library, after the C++
+# pass, since their programs may link the C++ variants through
+# <lib>-config -lcpp (zeda's and roki-gl's tests do); run earlier, they
+# would fail to link against a fresh prefix, or link the variants of a
+# previous build. neuz's examples are not run.
+NO_EXAMPLE_LIBS := neuz
+ifndef SKIP_CHECKS
+CHECK_TARGETS := $(addsuffix -check,$(UPSTREAM_LIBS))
+.PHONY: $(CHECK_TARGETS)
+all: $(CHECK_TARGETS)
+$(CHECK_TARGETS): %-check: % $(CPP_TARGETS)
+	$(LIBMK) $* test
+	$(if $(filter $*,$(NO_EXAMPLE_LIBS)),,$(LIBMK) $* example)
 endif
 
 ifneq ($(CUSTOM_LIB),)
